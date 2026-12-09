@@ -28,6 +28,7 @@
     .intro, .instruction { color: var(--muted); line-height: 1.65; }
     .intro { margin: 12px 0 0; }
     .instruction { margin: 0; }
+    .today { margin: 0 0 12px; color: #50317a; font-size: .92rem; font-weight: 660; }
     .practice {
       border: 1px solid var(--border);
       border-radius: 24px;
@@ -35,6 +36,9 @@
       background: #fff;
       box-shadow: 0 14px 40px #542d7510;
     }
+    .round-progress { margin-bottom: 18px; }
+    .round-progress p { margin: 0 0 7px; color: var(--muted); font-size: .9rem; }
+    progress { display: block; width: 100%; height: 8px; accent-color: var(--accent); }
     .phrase-card {
       margin: 20px 0;
       padding: 24px 14px 16px;
@@ -74,6 +78,7 @@
     .primary { width: 100%; padding: 10px 14px; border: 1px solid transparent; background: var(--accent); color: #fff; }
     .primary:hover { background: #4d287e; }
     .result h2 { margin-bottom: 16px; }
+    .result-score { margin: 0 0 16px; color: var(--muted); }
     .references { margin: 18px 4px 0; color: var(--muted); font-size: .9rem; }
     .references summary { width: fit-content; cursor: pointer; padding: 8px 0; }
     .references ul { padding-left: 22px; line-height: 1.7; }
@@ -92,7 +97,13 @@
       <p class="intro">從偶像直播裡的打招呼和道謝開始。</p>
     </header>
 
+    <p id="today" class="today">今天已練 0 題・答對 0 題</p>
+
     <section class="practice" aria-label="直播常見短句練習">
+      <div class="round-progress">
+        <p id="round-label"></p>
+        <progress id="round-progress" aria-label="本回已答題數" value="0" max="5"></progress>
+      </div>
       <div id="exercise">
         <h2 id="practice-title" tabindex="-1">直播常見短句</h2>
         <p class="instruction">看一句韓文，選出它的中文意思。</p>
@@ -110,6 +121,7 @@
 
       <div id="result" class="result" hidden>
         <h2 id="result-title" tabindex="-1">這回練完了</h2>
+        <p id="result-score" class="result-score"></p>
         <button id="restart" class="primary" type="button">再練一次</button>
       </div>
     </section>
@@ -166,11 +178,58 @@
     const next = document.getElementById('next');
     const result = document.getElementById('result');
     const resultTitle = document.getElementById('result-title');
+    const resultScore = document.getElementById('result-score');
     const audioStatus = document.getElementById('audio-status');
+    const today = document.getElementById('today');
+    const roundLabel = document.getElementById('round-label');
+    const roundProgress = document.getElementById('round-progress');
     const speaker = window.speechSynthesis;
+    const todayStorageKey = 'k-fan-learning:today';
+    let dayStats;
     let current = 0;
+    let roundCorrect = 0;
     let answered = false;
     let activeSpeech;
+
+    roundProgress.max = questions.length;
+
+    function getTodayStats() {
+      const date = new Date();
+      const day = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+      try {
+        const stored = JSON.parse(window.localStorage.getItem(todayStorageKey));
+        if (stored?.day === day && Number.isSafeInteger(stored.total) &&
+            Number.isSafeInteger(stored.correct) && stored.correct >= 0 && stored.correct <= stored.total &&
+            (dayStats?.day !== day || stored.total >= dayStats.total)) {
+          dayStats = stored;
+        }
+      } catch {
+        // Some browsers restrict storage for local files. Keep counts for the open page.
+      }
+      if (dayStats?.day !== day) dayStats = { day, total: 0, correct: 0 };
+      return dayStats;
+    }
+
+    function showToday() {
+      const stats = getTodayStats();
+      today.textContent = `今天已練 ${stats.total} 題・答對 ${stats.correct} 題`;
+    }
+
+    function recordAnswer(correct) {
+      const stats = getTodayStats();
+      stats.total += 1;
+      if (correct) {
+        stats.correct += 1;
+        roundCorrect += 1;
+      }
+      try {
+        window.localStorage.setItem(todayStorageKey, JSON.stringify(stats));
+      } catch {
+        // The current page can still show the day's practice counts.
+      }
+      showToday();
+      roundProgress.value = current + 1;
+    }
 
     function stopSpeech() {
       activeSpeech = undefined;
@@ -182,6 +241,9 @@
       const question = questions[current];
       answered = false;
       stopSpeech();
+      showToday();
+      roundLabel.textContent = `第 ${current + 1} 題，共 ${questions.length} 題`;
+      roundProgress.value = current;
       phrase.textContent = question.phrase;
       feedback.replaceChildren();
       next.hidden = true;
@@ -201,6 +263,7 @@
       answered = true;
       const { answer, context } = questions[current];
       const correct = choice === answer;
+      recordAnswer(correct);
       for (const button of options.children) {
         button.disabled = true;
         button.classList.toggle('correct', button.textContent === answer);
@@ -245,6 +308,8 @@
       current += 1;
       if (current === questions.length) {
         stopSpeech();
+        roundLabel.textContent = `已完成本回 ${questions.length} 題`;
+        resultScore.textContent = `本回答對 ${roundCorrect}／${questions.length} 題`;
         exercise.hidden = true;
         result.hidden = false;
         resultTitle.focus();
@@ -256,6 +321,7 @@
 
     document.getElementById('restart').addEventListener('click', () => {
       current = 0;
+      roundCorrect = 0;
       result.hidden = true;
       exercise.hidden = false;
       renderQuestion();
