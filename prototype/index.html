@@ -35,6 +35,49 @@
       background: #fff;
       box-shadow: 0 14px 40px #542d7510;
     }
+    .phrase-card {
+      margin: 20px 0;
+      padding: 24px 14px 16px;
+      border-radius: 18px;
+      background: var(--tint);
+      text-align: center;
+    }
+    .phrase {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 10vw, 3.25rem);
+      font-weight: 760;
+      line-height: 1.2;
+      color: #482376;
+    }
+    button {
+      min-height: 44px;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 670;
+      cursor: pointer;
+    }
+    button:focus-visible, summary:focus-visible, a:focus-visible, [tabindex="-1"]:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .listen { padding: 7px 16px; color: #4b2778; background: #fff; border: 1px solid #d4c0e7; }
+    .audio-status { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+    .audio-status:empty { margin: 0; }
+    .options { display: grid; gap: 9px; }
+    .option { width: 100%; min-height: 50px; padding: 10px 14px; border: 1px solid var(--border); background: #fff; color: var(--ink); text-align: left; }
+    .option:hover:not(:disabled), .listen:hover { border-color: var(--accent); }
+    .option:disabled { opacity: 1; cursor: default; }
+    .option.correct { border-color: #39805f; background: #eaf6ee; color: #205539; }
+    .option.incorrect { border-color: #b96375; background: #fff0f2; color: #843447; }
+    .feedback p { margin: 14px 0; line-height: 1.5; }
+    .feedback p + p { color: var(--muted); margin-top: -8px; }
+    .primary { width: 100%; padding: 10px 14px; border: 1px solid transparent; background: var(--accent); color: #fff; }
+    .primary:hover { background: #4d287e; }
+    .result h2 { margin-bottom: 16px; }
+    .references { margin: 18px 4px 0; color: var(--muted); font-size: .9rem; }
+    .references summary { width: fit-content; cursor: pointer; padding: 8px 0; }
+    .references ul { padding-left: 22px; line-height: 1.7; }
+    .references a { color: var(--accent); text-underline-offset: 2px; }
 
     @media (min-width: 640px) {
       main { padding-top: 64px; }
@@ -49,10 +92,177 @@
       <p class="intro">從偶像直播裡的打招呼和道謝開始。</p>
     </header>
 
-    <section class="practice" aria-labelledby="practice-title">
-      <h2 id="practice-title">直播常見短句</h2>
-      <p class="instruction">看一句韓文，選出它的中文意思。</p>
+    <section class="practice" aria-label="直播常見短句練習">
+      <div id="exercise">
+        <h2 id="practice-title" tabindex="-1">直播常見短句</h2>
+        <p class="instruction">看一句韓文，選出它的中文意思。</p>
+
+        <div class="phrase-card">
+          <p id="phrase" class="phrase" lang="ko"></p>
+          <button id="listen" class="listen" type="button">🔊 聽韓文</button>
+          <p id="audio-status" class="audio-status" role="status"></p>
+        </div>
+
+        <div id="options" class="options" role="group" aria-label="中文選項"></div>
+        <div id="feedback" class="feedback" role="status" aria-atomic="true"></div>
+        <button id="next" class="primary" type="button" hidden>下一題</button>
+      </div>
+
+      <div id="result" class="result" hidden>
+        <h2 id="result-title" tabindex="-1">這回練完了</h2>
+        <button id="restart" class="primary" type="button">再練一次</button>
+      </div>
     </section>
+
+    <details class="references">
+      <summary>學習資料</summary>
+      <ul>
+        <li><a href="https://krdict.korean.go.kr/eng/dicSearch/SearchView?ParaWordNo=72523&amp;nation=eng&amp;nationCode=6">韓國國立國語院《韓語基礎辭典》</a>提供詞義和用法例句。</li>
+        <li><a href="https://www.iksi.or.kr/lms/crse/crseApply.do?crseNo=119369">線上世宗學堂《世宗韓語入門》</a>作為初學者內容的參考。</li>
+        <li><a href="https://www.aft.org/sites/default/files/dunlosky_0.pdf#page=3">Dunlosky《Strengthening the Student Toolbox》</a>作為小測驗和答題回饋的設計參考。</li>
+      </ul>
+    </details>
   </main>
+
+  <script>
+    const questions = [
+      {
+        phrase: '안녕하세요',
+        choices: ['你好', '謝謝', '下次見'],
+        answer: '你好',
+        context: '偶像開直播時，可以用這句有禮貌地跟觀眾打招呼。'
+      },
+      {
+        phrase: '반가워요',
+        choices: ['我愛你', '很高興見到你', '你好'],
+        answer: '很高興見到你',
+        context: '看到粉絲進到直播間時，可以用這句表達見到大家很開心。'
+      },
+      {
+        phrase: '감사합니다',
+        choices: ['下次見', '很高興見到你', '謝謝'],
+        answer: '謝謝',
+        context: '偶像感謝粉絲支持或留言時，可以用這句正式地道謝。'
+      },
+      {
+        phrase: '사랑해요',
+        choices: ['謝謝', '我愛你', '下次見'],
+        answer: '我愛你',
+        context: '偶像想向粉絲表達喜愛，或你想留言表達支持，都可以用這句。'
+      },
+      {
+        phrase: '또 봐요',
+        choices: ['下次見', '你好', '很高興見到你'],
+        answer: '下次見',
+        context: '直播結束前，可以用這句跟大家道別。'
+      }
+    ];
+
+    const exercise = document.getElementById('exercise');
+    const practiceTitle = document.getElementById('practice-title');
+    const phrase = document.getElementById('phrase');
+    const options = document.getElementById('options');
+    const feedback = document.getElementById('feedback');
+    const next = document.getElementById('next');
+    const result = document.getElementById('result');
+    const resultTitle = document.getElementById('result-title');
+    const audioStatus = document.getElementById('audio-status');
+    const speaker = window.speechSynthesis;
+    let current = 0;
+    let answered = false;
+    let activeSpeech;
+
+    function stopSpeech() {
+      activeSpeech = undefined;
+      speaker?.cancel();
+      audioStatus.textContent = '';
+    }
+
+    function renderQuestion() {
+      const question = questions[current];
+      answered = false;
+      stopSpeech();
+      phrase.textContent = question.phrase;
+      feedback.replaceChildren();
+      next.hidden = true;
+      next.textContent = current === questions.length - 1 ? '完成這回' : '下一題';
+      options.replaceChildren(...question.choices.map(choice => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'option';
+        button.textContent = choice;
+        button.addEventListener('click', () => checkAnswer(choice, button));
+        return button;
+      }));
+    }
+
+    function checkAnswer(choice, selected) {
+      if (answered) return;
+      answered = true;
+      const { answer, context } = questions[current];
+      const correct = choice === answer;
+      for (const button of options.children) {
+        button.disabled = true;
+        button.classList.toggle('correct', button.textContent === answer);
+      }
+      if (!correct) selected.classList.add('incorrect');
+      const correction = document.createElement('p');
+      correction.textContent = correct ? `答對了！${answer}` : `正解是「${answer}」。`;
+      const example = document.createElement('p');
+      example.textContent = context;
+      feedback.replaceChildren(correction, example);
+      next.hidden = false;
+      next.focus();
+    }
+
+    function speakPhrase() {
+      stopSpeech();
+      const voices = speaker?.getVoices().filter(voice => /^ko(?:[-_]|$)/i.test(voice.lang)) ?? [];
+      const voice = voices.find(candidate => candidate.localService) ?? voices[0];
+      if (!voice || typeof SpeechSynthesisUtterance !== 'function') {
+        audioStatus.textContent = '瀏覽器目前沒有可用的韓文語音，可以先看文字作答。';
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(questions[current].phrase);
+      utterance.lang = 'ko-KR';
+      utterance.voice = voice;
+      utterance.rate = 0.85;
+      utterance.onstart = () => {
+        if (activeSpeech === utterance) audioStatus.textContent = '朗讀中';
+      };
+      utterance.onend = () => {
+        if (activeSpeech === utterance) audioStatus.textContent = '';
+      };
+      utterance.onerror = () => {
+        if (activeSpeech === utterance) audioStatus.textContent = '這次無法播放，可以再試一次或直接看文字。';
+      };
+      activeSpeech = utterance;
+      speaker.speak(utterance);
+    }
+
+    document.getElementById('listen').addEventListener('click', speakPhrase);
+    next.addEventListener('click', () => {
+      current += 1;
+      if (current === questions.length) {
+        stopSpeech();
+        exercise.hidden = true;
+        result.hidden = false;
+        resultTitle.focus();
+        return;
+      }
+      renderQuestion();
+      practiceTitle.focus();
+    });
+
+    document.getElementById('restart').addEventListener('click', () => {
+      current = 0;
+      result.hidden = true;
+      exercise.hidden = false;
+      renderQuestion();
+      practiceTitle.focus();
+    });
+
+    renderQuestion();
+  </script>
 </body>
 </html>
