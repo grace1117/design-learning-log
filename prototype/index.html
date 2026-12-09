@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1fb">
+  <title>K-Fan Learning｜追星韓文練習</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, "Microsoft JhengHei", "PingFang TC", sans-serif;
+      color: #272038;
+      background: #f6f1fb;
+      --ink: #272038;
+      --muted: #5d536b;
+      --accent: #5d3695;
+      --border: #e2d8ed;
+      --tint: #f3eafa;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 32px, 560px); margin: 0 auto; padding: 34px 0 40px; }
+    header { margin-bottom: 24px; }
+    .brand { margin: 0 0 12px; color: var(--accent); font-weight: 760; }
+    h1 { margin: 0; font-size: clamp(1.85rem, 7.5vw, 2.7rem); line-height: 1.14; }
+    h2 { margin: 0 0 12px; line-height: 1.25; }
+    .intro, .instruction { color: var(--muted); line-height: 1.65; }
+    .intro { margin: 12px 0 0; }
+    .instruction { margin: 0; }
+    .practice {
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(20px, 5vw, 32px);
+      background: #fff;
+      box-shadow: 0 14px 40px #542d7510;
+    }
+
+    @media (min-width: 640px) {
+      main { padding-top: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">K-Fan Learning</p>
+      <h1>追星韓文練習</h1>
+      <p class="intro">從偶像直播裡的打招呼和道謝開始。</p>
+    </header>
+
+    <section class="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">直播常見短句</h2>
+      <p class="instruction">看一句韓文，選出它的中文意思。</p>
+    </section>
+  </main>
+</body>
+</html>
