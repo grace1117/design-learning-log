@@ -94,7 +94,7 @@
     <header>
       <p class="brand">K-Fan Learning</p>
       <h1>追星韓文練習</h1>
-      <p class="intro">從偶像直播裡的打招呼和道謝開始。</p>
+      <p id="bank-summary" class="intro"></p>
     </header>
 
     <p id="today" class="today">今天已練 0 題・答對 0 題</p>
@@ -137,7 +137,7 @@
   </main>
 
   <script>
-    const questions = [
+    const questionBank = [
       {
         phrase: '안녕하세요',
         choices: ['你好', '謝謝', '下次見'],
@@ -167,9 +167,41 @@
         choices: ['下次見', '你好', '很高興見到你'],
         answer: '下次見',
         context: '直播結束前，可以用這句跟大家道別。'
+      },
+      {
+        phrase: '보고 싶어요',
+        choices: ['我想你', '謝謝你', '生日快樂'],
+        answer: '我想你',
+        context: '好久沒看到偶像開直播時，可以在留言裡用這句說你想念對方。'
+      },
+      {
+        phrase: '항상 응원해요',
+        choices: ['我會等你', '我一直支持你', '我們下次見'],
+        answer: '我一直支持你',
+        context: '항상 是「總是」，응원해요 是「支持、加油」。你可以用這句給偶像打氣。'
+      },
+      {
+        phrase: '수고했어요',
+        choices: ['晚安', '很高興見到你', '辛苦了'],
+        answer: '辛苦了',
+        context: '表演結束後，可以用這句肯定對方付出的努力。'
+      },
+      {
+        phrase: '잘 자요',
+        choices: ['晚安', '下次見', '恭喜你'],
+        answer: '晚安',
+        context: '這句有「好好睡」的意思，適合在深夜直播結束時說。'
+      },
+      {
+        phrase: '기다릴게요',
+        choices: ['我想你', '我會等你', '我一直支持你'],
+        answer: '我會等你',
+        context: '偶像說下次再開直播時，可以用這句回應「我會等你」。'
       }
     ];
 
+    const roundSize = 5;
+    const roundStorageKey = 'k-fan-learning:round-start';
     const exercise = document.getElementById('exercise');
     const practiceTitle = document.getElementById('practice-title');
     const phrase = document.getElementById('phrase');
@@ -179,19 +211,35 @@
     const result = document.getElementById('result');
     const resultTitle = document.getElementById('result-title');
     const resultScore = document.getElementById('result-score');
+    const restart = document.getElementById('restart');
     const audioStatus = document.getElementById('audio-status');
     const today = document.getElementById('today');
     const roundLabel = document.getElementById('round-label');
     const roundProgress = document.getElementById('round-progress');
     const speaker = window.speechSynthesis;
     const todayStorageKey = 'k-fan-learning:today';
+    let roundStart = readRoundStart();
+    let nextRoundStart = roundStart;
+    let questions = questionBank.slice(roundStart, roundStart + roundSize);
     let dayStats;
     let current = 0;
     let roundCorrect = 0;
     let answered = false;
     let activeSpeech;
 
-    roundProgress.max = questions.length;
+    document.getElementById('bank-summary').textContent = `題庫共 ${questionBank.length} 題，每回練 ${roundSize} 題。`;
+
+    function readRoundStart() {
+      try {
+        const start = Number(window.localStorage.getItem(roundStorageKey));
+        if (Number.isInteger(start) && start >= 0 && start < questionBank.length && start % roundSize === 0) {
+          return start;
+        }
+      } catch {
+        // Storage can be unavailable for local files.
+      }
+      return 0;
+    }
 
     function getTodayStats() {
       const date = new Date();
@@ -243,6 +291,7 @@
       stopSpeech();
       showToday();
       roundLabel.textContent = `第 ${current + 1} 題，共 ${questions.length} 題`;
+      roundProgress.max = questions.length;
       roundProgress.value = current;
       phrase.textContent = question.phrase;
       feedback.replaceChildren();
@@ -310,6 +359,13 @@
         stopSpeech();
         roundLabel.textContent = `已完成本回 ${questions.length} 題`;
         resultScore.textContent = `本回答對 ${roundCorrect}／${questions.length} 題`;
+        nextRoundStart = (roundStart + questions.length) % questionBank.length;
+        restart.textContent = nextRoundStart === 0 ? '從頭練習' : '練下一組';
+        try {
+          window.localStorage.setItem(roundStorageKey, String(nextRoundStart));
+        } catch {
+          // The next group is still available on the open page.
+        }
         exercise.hidden = true;
         result.hidden = false;
         resultTitle.focus();
@@ -319,7 +375,9 @@
       practiceTitle.focus();
     });
 
-    document.getElementById('restart').addEventListener('click', () => {
+    restart.addEventListener('click', () => {
+      roundStart = nextRoundStart;
+      questions = questionBank.slice(roundStart, roundStart + roundSize);
       current = 0;
       roundCorrect = 0;
       result.hidden = true;
