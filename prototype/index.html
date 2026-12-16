@@ -418,7 +418,7 @@
       if (current === questions.length) {
         stopSpeech();
         roundLabel.textContent = `已完成本回 ${questions.length} 題`;
-        resultScore.textContent = `本回答對 ${roundCorrect}／${questions.length} 題`;
+        resultScore.textContent = `本回答對 ${roundCorrect}／${questions.length} 題・答錯 ${questions.length - roundCorrect} 題`;
         nextRoundStart = (roundStart + questions.length) % questionBank.length;
         restart.textContent = nextRoundStart === 0 ? '從頭練習' : '練下一組';
         try {
