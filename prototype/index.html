@@ -77,8 +77,11 @@
     .feedback p + p { color: var(--muted); margin-top: -8px; }
     .primary { width: 100%; padding: 10px 14px; border: 1px solid transparent; background: var(--accent); color: #fff; }
     .primary:hover { background: #4d287e; }
+    .primary.secondary { background: #fff; color: var(--accent); border-color: var(--border); }
+    .primary.secondary:hover { background: var(--tint); }
     .result h2 { margin-bottom: 16px; }
     .result-score { margin: 0 0 16px; color: var(--muted); }
+    .result-actions { display: grid; gap: 8px; }
     .references { margin: 18px 4px 0; color: var(--muted); font-size: .9rem; }
     .references summary { width: fit-content; cursor: pointer; padding: 8px 0; }
     .references ul { padding-left: 22px; line-height: 1.7; }
@@ -94,7 +97,7 @@
     <header>
       <p class="brand">K-Fan Learning</p>
       <h1>追星韓文練習</h1>
-      <p class="intro">從偶像直播裡的打招呼和道謝開始。</p>
+      <p id="bank-summary" class="intro"></p>
     </header>
 
     <p id="today" class="today">今天已練 0 題・答對 0 題</p>
@@ -122,7 +125,10 @@
       <div id="result" class="result" hidden>
         <h2 id="result-title" tabindex="-1">這回練完了</h2>
         <p id="result-score" class="result-score"></p>
-        <button id="restart" class="primary" type="button">再練一次</button>
+        <div class="result-actions">
+          <button id="review" class="primary" type="button" hidden>錯題演練</button>
+          <button id="restart" class="primary" type="button">再練一次</button>
+        </div>
       </div>
     </section>
 
@@ -137,7 +143,7 @@
   </main>
 
   <script>
-    const questions = [
+    const questionBank = [
       {
         phrase: '안녕하세요',
         choices: ['你好', '謝謝', '下次見'],
@@ -167,9 +173,101 @@
         choices: ['下次見', '你好', '很高興見到你'],
         answer: '下次見',
         context: '直播結束前，可以用這句跟大家道別。'
+      },
+      {
+        phrase: '보고 싶어요',
+        choices: ['我想你', '謝謝你', '生日快樂'],
+        answer: '我想你',
+        context: '好久沒看到偶像開直播時，可以在留言裡用這句說你想念對方。'
+      },
+      {
+        phrase: '항상 응원해요',
+        choices: ['我會等你', '我一直支持你', '我們下次見'],
+        answer: '我一直支持你',
+        context: '항상 是「總是」，응원해요 是「支持、加油」。你可以用這句給偶像打氣。'
+      },
+      {
+        phrase: '수고했어요',
+        choices: ['晚安', '很高興見到你', '辛苦了'],
+        answer: '辛苦了',
+        context: '表演結束後，可以用這句肯定對方付出的努力。'
+      },
+      {
+        phrase: '잘 자요',
+        choices: ['晚安', '下次見', '恭喜你'],
+        answer: '晚安',
+        context: '這句有「好好睡」的意思，適合在深夜直播結束時說。'
+      },
+      {
+        phrase: '기다릴게요',
+        choices: ['我想你', '我會等你', '我一直支持你'],
+        answer: '我會等你',
+        context: '偶像說下次再開直播時，可以用這句回應「我會等你」。'
+      },
+      {
+        phrase: '생일 축하해요',
+        choices: ['辛苦了', '生日快樂', '晚安'],
+        answer: '生日快樂',
+        context: '생일 是「生日」。偶像開生日直播時，可以用這句送上祝福。'
+      },
+      {
+        phrase: '오랜만이에요',
+        choices: ['太棒了', '見到你很開心', '好久不見'],
+        answer: '好久不見',
+        context: '很久沒有開直播的偶像回來時，可能會用這句跟大家打招呼。'
+      },
+      {
+        phrase: '잘 지냈어요?',
+        choices: ['你最近過得好嗎？', '你吃飯了嗎？', '你想睡了嗎？'],
+        answer: '你最近過得好嗎？',
+        context: '這句常接在「好久不見」後面，用來問對方最近過得如何。'
+      },
+      {
+        phrase: '밥 먹었어요?',
+        choices: ['你回家了嗎？', '你吃飯了嗎？', '你看過了嗎？'],
+        answer: '你吃飯了嗎？',
+        context: '用餐前後的直播裡，偶像可能會問粉絲這句。밥 在這裡指飯或一餐。'
+      },
+      {
+        phrase: '건강하세요',
+        choices: ['生日快樂', '下次見', '祝你身體健康'],
+        answer: '祝你身體健康',
+        context: '在粉絲留言或寫給偶像的祝福裡，可以用這句祝對方保持健康。'
+      },
+      {
+        phrase: '무대가 멋있었어요',
+        choices: ['舞台表演很帥', '這首歌很好聽', '我想再看一次'],
+        answer: '舞台表演很帥',
+        context: '看完現場演出後，可以用這句稱讚表演。무대 指舞台，這裡也指台上的演出。'
+      },
+      {
+        phrase: '노래가 좋아요',
+        choices: ['舞台表演很帥', '我喜歡這首歌', '我會等你'],
+        answer: '我喜歡這首歌',
+        context: '聽到偶像的新歌時，可以用這句表達你很喜歡。노래 是「歌」。'
+      },
+      {
+        phrase: '이 무대를 다시 보고 싶어요',
+        choices: ['我想聽這首歌', '這個舞台很帥', '我想再看一次這段表演'],
+        answer: '我想再看一次這段表演',
+        context: '다시 是「再一次」。看到喜歡的演出影片時，可以用這句說你想再看一遍。'
+      },
+      {
+        phrase: '힘내요',
+        choices: ['加油', '晚安', '謝謝'],
+        answer: '加油',
+        context: '偶像提到最近練習很累時，可以用這句鼓勵對方。'
+      },
+      {
+        phrase: '정말 최고예요',
+        choices: ['辛苦了', '真的太棒了', '好久不見'],
+        answer: '真的太棒了',
+        context: '정말 是「真的」，최고 是「最棒」。很喜歡一段舞台時，可以這樣留言。'
       }
     ];
 
+    const roundSize = 5;
+    const roundStorageKey = 'k-fan-learning:round-start';
     const exercise = document.getElementById('exercise');
     const practiceTitle = document.getElementById('practice-title');
     const phrase = document.getElementById('phrase');
@@ -179,19 +277,38 @@
     const result = document.getElementById('result');
     const resultTitle = document.getElementById('result-title');
     const resultScore = document.getElementById('result-score');
+    const review = document.getElementById('review');
+    const restart = document.getElementById('restart');
     const audioStatus = document.getElementById('audio-status');
     const today = document.getElementById('today');
     const roundLabel = document.getElementById('round-label');
     const roundProgress = document.getElementById('round-progress');
     const speaker = window.speechSynthesis;
     const todayStorageKey = 'k-fan-learning:today';
+    let roundStart = readRoundStart();
+    let nextRoundStart = roundStart;
+    let questions = questionBank.slice(roundStart, roundStart + roundSize);
     let dayStats;
     let current = 0;
     let roundCorrect = 0;
+    let missedQuestions = [];
+    let reviewing = false;
     let answered = false;
     let activeSpeech;
 
-    roundProgress.max = questions.length;
+    document.getElementById('bank-summary').textContent = `題庫共 ${questionBank.length} 題，每回練 ${roundSize} 題。`;
+
+    function readRoundStart() {
+      try {
+        const start = Number(window.localStorage.getItem(roundStorageKey));
+        if (Number.isInteger(start) && start >= 0 && start < questionBank.length && start % roundSize === 0) {
+          return start;
+        }
+      } catch {
+        // Storage can be unavailable for local files.
+      }
+      return 0;
+    }
 
     function getTodayStats() {
       const date = new Date();
@@ -243,6 +360,7 @@
       stopSpeech();
       showToday();
       roundLabel.textContent = `第 ${current + 1} 題，共 ${questions.length} 題`;
+      roundProgress.max = questions.length;
       roundProgress.value = current;
       phrase.textContent = question.phrase;
       feedback.replaceChildren();
@@ -261,14 +379,18 @@
     function checkAnswer(choice, selected) {
       if (answered) return;
       answered = true;
-      const { answer, context } = questions[current];
+      const question = questions[current];
+      const { answer, context } = question;
       const correct = choice === answer;
       recordAnswer(correct);
       for (const button of options.children) {
         button.disabled = true;
         button.classList.toggle('correct', button.textContent === answer);
       }
-      if (!correct) selected.classList.add('incorrect');
+      if (!correct) {
+        missedQuestions.push(question);
+        selected.classList.add('incorrect');
+      }
       const correction = document.createElement('p');
       correction.textContent = correct ? `答對了！${answer}` : `正解是「${answer}」。`;
       const example = document.createElement('p');
@@ -303,29 +425,57 @@
       speaker.speak(utterance);
     }
 
+    function finishRound() {
+      stopSpeech();
+      if (!reviewing) {
+        nextRoundStart = (roundStart + questions.length) % questionBank.length;
+        try {
+          window.localStorage.setItem(roundStorageKey, String(nextRoundStart));
+        } catch {
+          // The next group is still available on the open page.
+        }
+      }
+      const missedCount = missedQuestions.length;
+      roundLabel.textContent = `已完成本回 ${questions.length} 題`;
+      resultTitle.textContent = reviewing ? '錯題演練完成' : '這回練完了';
+      resultScore.textContent = `本回答對 ${roundCorrect}／${questions.length} 題・答錯 ${missedCount} 題`;
+      review.textContent = `${reviewing ? '再練錯題' : '錯題演練'}（${missedCount} 題）`;
+      review.hidden = missedCount === 0;
+      restart.classList.toggle('secondary', missedCount > 0);
+      restart.textContent = nextRoundStart === 0 ? '從頭練習' : '練下一組';
+      exercise.hidden = true;
+      result.hidden = false;
+      resultTitle.focus();
+    }
+
     document.getElementById('listen').addEventListener('click', speakPhrase);
     next.addEventListener('click', () => {
       current += 1;
       if (current === questions.length) {
-        stopSpeech();
-        roundLabel.textContent = `已完成本回 ${questions.length} 題`;
-        resultScore.textContent = `本回答對 ${roundCorrect}／${questions.length} 題`;
-        exercise.hidden = true;
-        result.hidden = false;
-        resultTitle.focus();
+        finishRound();
         return;
       }
       renderQuestion();
       practiceTitle.focus();
     });
 
-    document.getElementById('restart').addEventListener('click', () => {
+    function startRound(roundQuestions, reviewMode) {
+      questions = roundQuestions;
+      reviewing = reviewMode;
+      missedQuestions = [];
       current = 0;
       roundCorrect = 0;
+      practiceTitle.textContent = reviewing ? '錯題演練' : '直播常見短句';
       result.hidden = true;
       exercise.hidden = false;
       renderQuestion();
       practiceTitle.focus();
+    }
+
+    review.addEventListener('click', () => startRound(missedQuestions, true));
+    restart.addEventListener('click', () => {
+      roundStart = nextRoundStart;
+      startRound(questionBank.slice(roundStart, roundStart + roundSize), false);
     });
 
     renderQuestion();
